@@ -1,0 +1,551 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Helvetica Custom";
+  src: url("/fonts/Helvetica.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Custom";
+  src: url("/fonts/Helvetica-Oblique.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Custom";
+  src: url("/fonts/Helvetica-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Helvetica Custom";
+  src: url("/fonts/Helvetica-BoldOblique.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+.font-helvetica {
+  font-family: "Helvetica Custom", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Dark mode follows the `dark` class on <html>, set server-side from the theme cookie. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic tokens (BINUSMAYA light canvas + BINUSMAYA mobile dark surface).
+ * Components use these names (bg-surface, text-ink...) and never raw hex, so light/dark is one switch.
+ * --brand-bright is the exact BINUS cyan (#0095D9) for the logo, selected-date circle and fills;
+ * it is 3.4:1 on white, so buttons and text use --brand (#0077B6, 4.9:1).
+ * Gold (#F2A922) is a fill colour; gold text uses --accent-ink.
+ */
+:root {
+  --canvas: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --line: #e5e7eb;
+  --ink: #1f2933;
+  --muted: #6b7280;
+  --brand: #0077b6;
+  --brand-strong: #0b4f6c;
+  --brand-bright: #0095d9;
+  --brand-soft: #e3f3fb;
+  --on-brand: #ffffff;
+  --night: #0b4f6c;
+  --accent: #f2a922;
+  --accent-ink: #8f5b00;
+  --accent-soft: #fdf1d8;
+  --on-accent: #231600;
+  --ok: #047857;
+  --ok-soft: #d1fae5;
+  --warn: #9a5b00;
+  --warn-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --dot-high: #10b981;
+  --dot-low: #f59e0b;
+  --dot-none: #ef4444;
+  --ring: #0095d9;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 14px rgb(16 24 40 / 0.05);
+}
+
+.dark {
+  --canvas: #121417;
+  --surface: #1e2025;
+  --surface-2: #282b30;
+  --line: #33363d;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
+  --brand: #38b6f0;
+  --brand-strong: #7fd0f7;
+  --brand-bright: #0095d9;
+  --brand-soft: #10303f;
+  --on-brand: #04121a;
+  --night: #0b4f6c;
+  --accent: #f2a922;
+  --accent-ink: #f7c25c;
+  --accent-soft: #3a2a0a;
+  --on-accent: #231600;
+  --ok: #34d399;
+  --ok-soft: #0f2e24;
+  --warn: #fbbf24;
+  --warn-soft: #3a2c0a;
+  --danger: #f87171;
+  --danger-soft: #3b1618;
+  --ring: #38b6f0;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-body);
+  --font-condensed: var(--font-condensed-face);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-bright: var(--brand-bright);
+  --color-dot-high: var(--dot-high);
+  --color-dot-low: var(--dot-low);
+  --color-dot-none: var(--dot-none);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-night: var(--night);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+  --shadow-card: var(--shadow);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.anim-sheet {
+  animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.anim-fade {
+  animation: fade-in 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* Scroll reveal (see components/motion/Reveal.tsx). Content stays visible without JS. */
+.js-motion .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js-motion .reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Parallax layers read --p (scroll 0..1), --mx/--my (pointer -1..1) from the nearest ancestor. */
+.parallax-layer {
+  --depth: 40px;
+  transform: translate3d(
+      calc(var(--mx, 0) * var(--depth) * -0.35),
+      calc((var(--p, 0.5) - 0.5) * var(--depth) * 2 + var(--my, 0) * var(--depth) * -0.35),
+      0
+    )
+    scale(var(--scale, 1));
+  transition: transform 120ms linear;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-motion .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .parallax-layer {
+    transform: scale(var(--scale, 1));
+  }
+}
+
+/* ---------- Court hero (landing) ---------- */
+.court-lines {
+  transition:
+    opacity 450ms ease,
+    stroke-width 300ms ease;
+}
+.court-lines[data-state="idle"] {
+  opacity: 0.5;
+}
+.court-lines[data-state="off"] {
+  opacity: 0.08;
+}
+.court-lines[data-state="preview"] {
+  opacity: 0.85;
+}
+.court-lines[data-state="on"] {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.35));
+}
+.court-lines[data-state="on"] :is(rect, line, circle, path) {
+  stroke-dasharray: 1;
+  animation: court-draw 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes court-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+
+/* ---------- Post-login /home spread-right & downward reveal (driven by html[data-home-stage]) ----------
+ * "hold": navbar shell is clipped to the left BINUS SPORT slot (zero layout shift on getBoundingClientRect),
+ *         while nav items, hero content, and bottom dock remain hidden.
+ * "reveal": navbar radiates left-to-right from BINUS SPORT while content cascades downward. */
+html[data-home-stage="hold"] [data-reveal-nav-shell] {
+  opacity: 0;
+  clip-path: inset(0 88% 0 0 round 16px);
+}
+html[data-home-stage="hold"] [data-reveal-nav-item],
+html[data-home-stage="hold"] [data-reveal],
+html[data-home-stage="hold"] [data-reveal-bottom] {
+  opacity: 0;
+}
+
+@keyframes home-nav-spread {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 88% 0 0 round 16px);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0 round 16px);
+  }
+}
+
+@keyframes home-nav-item-spread {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes home-pop-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes home-bottom-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html[data-home-stage="reveal"] [data-reveal-nav-shell] {
+  animation: home-nav-spread 720ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+html[data-home-stage="reveal"] [data-reveal-nav-item] {
+  animation: home-nav-item-spread 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(300ms + var(--ni, 0) * 95ms);
+}
+
+html[data-home-stage="reveal"] [data-reveal] {
+  animation: home-pop-down 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(220ms + var(--i, 0) * 100ms);
+}
+
+html[data-home-stage="reveal"] [data-reveal-bottom] {
+  animation: home-bottom-rise 580ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+/* ---------- Inverse Sign-Out collapse + /login reveal ---------- */
+@keyframes signout-nav-collapse {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0 round 16px);
+  }
+  to {
+    opacity: 0;
+    clip-path: inset(0 88% 0 0 round 16px);
+  }
+}
+
+html[data-signout-stage="leaving"] [data-reveal-nav-shell] {
+  animation: signout-nav-collapse 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-signout-stage="leaving"] #main,
+html[data-signout-stage="leaving"] [data-reveal-bottom] {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.985);
+  transition:
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-login-stage="hold"] [data-login-card] {
+  opacity: 0;
+}
+
+html[data-login-stage="reveal"] [data-login-card] {
+  opacity: 1;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- /schedule atmospheric gradation + subtle film grain ---------- */
+.schedule-atmosphere {
+  background-color: #faf5e8;
+  background-image:
+    radial-gradient(64% 38% at 18% 0%, rgba(0, 107, 166, 0.14) 0%, transparent 66%),
+    radial-gradient(56% 36% at 84% 4%, rgba(243, 168, 35, 0.12) 0%, transparent 68%),
+    linear-gradient(180deg, #dceaf5 0%, #ece9e0 28%, #faf5e8 64%, #f4ede0 100%);
+}
+.dark .schedule-atmosphere {
+  background-color: #0b1420;
+  background-image:
+    radial-gradient(65% 40% at 22% 0%, rgba(0, 132, 199, 0.24) 0%, transparent 68%),
+    radial-gradient(52% 34% at 82% 8%, rgba(243, 168, 35, 0.09) 0%, transparent 64%),
+    linear-gradient(180deg, #062242 0%, #091b30 34%, #0b1420 72%, #09111b 100%);
+}
+.schedule-atmosphere::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ---------- /home -> /schedule calm architectural reveal (driven by html[data-schedule-stage]) ---------- */
+html[data-schedule-stage="hold"] [data-schedule-reveal] {
+  opacity: 0;
+}
+
+@keyframes schedule-spawn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html[data-schedule-stage="reveal"] [data-schedule-reveal] {
+  animation: schedule-spawn 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(20ms + var(--si, 0) * 60ms);
+}
+
+html[data-schedule-stage="exit"] [data-schedule-reveal] {
+  opacity: 0.28;
+  transform: translate3d(0, 8px, 0);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Inverse /schedule -> /home soft return reveal ---------- */
+html[data-home-return="hold"] [data-home-return-item] {
+  opacity: 0;
+}
+
+html[data-home-return="reveal"] [data-home-return-item] {
+  opacity: 1;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- View-Transition-style directional crossfade for My Bookings <-> other menus ---------- */
+@keyframes bookings-in-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bookings-in-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html[data-bookings-stage="exit-forward"] #main {
+  opacity: 0;
+  transform: translate3d(-16px, 0, 0);
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-bookings-stage="exit-back"] #main {
+  opacity: 0;
+  transform: translate3d(16px, 0, 0);
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-bookings-stage="enter-forward"] #main {
+  animation: bookings-in-forward 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-bookings-stage="enter-back"] #main {
+  animation: bookings-in-back 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .court-lines[data-state="on"] :is(rect, line, circle, path) {
+    animation: none;
+  }
+  .marquee {
+    animation: none;
+  }
+  html[data-home-stage] [data-reveal-nav-shell],
+  html[data-home-stage] [data-reveal-nav-item],
+  html[data-home-stage] [data-reveal],
+  html[data-home-stage] [data-reveal-bottom],
+  html[data-signout-stage] [data-reveal-nav-shell],
+  html[data-signout-stage] #main,
+  html[data-signout-stage] [data-reveal-bottom],
+  html[data-login-stage] [data-login-card],
+  html[data-schedule-stage] [data-schedule-reveal],
+  html[data-home-return] [data-home-return-item],
+  html[data-bookings-stage] #main {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 16-frame 3D-baked horizontal turntable ball spin ---------- */
+@keyframes ball-turntable {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.ball-spin-always {
+  animation: ball-turntable 4.6s steps(16, end) infinite;
+  will-change: transform;
+}
+
+.group:hover .ball-spin-hover,
+.ball-spin-self:hover .ball-spin-hover {
+  animation: ball-turntable 2.6s steps(16, end) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ball-spin-always,
+  .group:hover .ball-spin-hover,
+  .ball-spin-self:hover .ball-spin-hover {
+    animation: none !important;
+    transform: translate3d(0, 0, 0) !important;
+  }
+}

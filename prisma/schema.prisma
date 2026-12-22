@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  LECTURER
+  STAFF
+  ADMIN
+  FACILITY_MANAGER
+}
+
+enum BookingStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  campusId      String   @unique
+  email         String   @unique
+  fullName      String
+  passwordHash  String
+  role          UserRole
+  studentNumber String?  @unique
+  lecturerId    String?  @unique
+  staffId       String?  @unique
+  isVerified            Boolean   @default(true)
+  lateCancelStrikes     Int       @default(0)
+  bookingSuspendedUntil DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt     DateTime @updatedAt
+
+  bookings        Booking[] @relation("UserBookings")
+  updatedBookings Booking[] @relation("UpdatedByBookings")
+}
+
+model SportsFacility {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String   @unique
+  type        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  schedules Schedule[]
+  bookings  Booking[]
+}
+
+model Schedule {
+  id            String          @id @default(cuid())
+  scopeKey      String          @unique
+  facilityId    String?
+  facility      SportsFacility? @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  operatingDate String?
+  openingTime   String
+  closingTime   String
+  slotDuration  Int             @default(60)
+  isClosed      Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([operatingDate])
+  @@index([facilityId, operatingDate])
+}
+
+model Booking {
+  id          String         @id @default(cuid())
+  bookingCode String         @unique
+  userId      String
+  user        User           @relation("UserBookings", fields: [userId], references: [id], onDelete: Restrict)
+  facilityId  String
+  facility    SportsFacility @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  bookingDate String
+  startTime   String
+  endTime      String
+  status       BookingStatus        @default(ACTIVE)
+  matchFormat  String?
+  isLateCancel Boolean              @default(false)
+  notes        String?
+  cancelledAt  DateTime?
+  updatedById  String?
+  updatedBy    User?                @relation("UpdatedByBookings", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  participants BookingParticipant[]
+
+  @@index([bookingDate, status])
+  @@index([facilityId, bookingDate])
+  @@index([userId, bookingDate])
+}
+
+model BookingParticipant {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  nim       String
+  fullName  String?
+  createdAt DateTime @default(now())
+
+  @@unique([bookingId, nim])
+  @@index([nim])
+}
