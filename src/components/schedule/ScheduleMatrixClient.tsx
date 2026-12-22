@@ -417,14 +417,6 @@ export function ScheduleMatrixClient({
           </div>
 
           <div data-schedule-reveal style={scheduleRevealStyle(3)} className="min-w-0 space-y-3.5">
-            {busy && (
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <span role="status" aria-live="polite" className="text-xs font-medium text-[#334155] dark:text-[#A6B4C4]">
-                  {lang === "id" ? "Memuat jadwal..." : "Loading schedule..."}
-                </span>
-              </div>
-            )}
-
             {banner && (
               <Notice
                 tone={banner.tone}
@@ -442,7 +434,13 @@ export function ScheduleMatrixClient({
               />
             )}
 
-            {effectiveFacilities.length === 0 ? (
+            {loading ? (
+              <div className="space-y-3.5" aria-busy="true" aria-label={t("schedule.title")}>
+                <div className="skeleton-shimmer h-44 rounded-2xl" />
+                <div className="skeleton-shimmer h-44 rounded-2xl" />
+                <div className="skeleton-shimmer h-44 rounded-2xl" />
+              </div>
+            ) : effectiveFacilities.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-[#DFD7C8] p-10 text-center text-sm text-[#334155] dark:border-white/15 dark:text-[#A6B4C4]">
                 {t("schedule.noFacilities")}
               </p>

@@ -549,3 +549,42 @@ html[data-bookings-stage="enter-back"] #main {
     transform: translate3d(0, 0, 0) !important;
   }
 }
+
+/* ---------- Subtle skeleton shimmer for async route/date transitions ---------- */
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: rgba(223, 215, 200, 0.42);
+  background-image: linear-gradient(
+    110deg,
+    rgba(223, 215, 200, 0.35) 18%,
+    rgba(255, 255, 255, 0.72) 45%,
+    rgba(223, 215, 200, 0.35) 72%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.35s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.05) 18%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.05) 72%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background-image: none;
+  }
+}

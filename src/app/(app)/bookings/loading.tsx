@@ -1,12 +1,26 @@
 export default function BookingsLoading() {
   return (
-    <div className="flex min-h-[60vh] w-full items-center justify-center">
-      <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface/85 px-5 py-3 text-sm font-semibold text-ink shadow-sm">
-        <span
-          className="h-4 w-4 animate-spin rounded-full border-2 border-[#0066A4] border-t-transparent dark:border-[#0098DB]"
-          aria-hidden="true"
-        />
-        <span>Loading bookings...</span>
+    <div className="space-y-6" aria-hidden="true">
+      {/* Greeting banner */}
+      <div className="skeleton-shimmer h-44 rounded-3xl" />
+
+      {/* 3-column summary grid */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="skeleton-shimmer h-56 rounded-2xl" />
+        <div className="skeleton-shimmer h-56 rounded-2xl" />
+        <div className="skeleton-shimmer h-56 rounded-2xl" />
+      </div>
+
+      {/* Booking tickets */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="skeleton-shimmer h-6 w-32 rounded-lg" />
+          <div className="skeleton-shimmer h-10 w-60 rounded-full" />
+        </div>
+        <div className="grid gap-3 lg:grid-cols-2">
+          <div className="skeleton-shimmer h-48 rounded-2xl" />
+          <div className="skeleton-shimmer h-48 rounded-2xl" />
+        </div>
       </div>
     </div>
   );
