@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="core" cx="38%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#FFD166" />
+      <stop offset="55%" stop-color="#F3A823" />
+      <stop offset="100%" stop-color="#D97706" />
+    </radialGradient>
+    <linearGradient id="orbit" x1="8" y1="16" x2="56" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="50%" stop-color="#CBD5E1" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#022B59" />
+  <ellipse
+    cx="32"
+    cy="32"
+    rx="23"
+    ry="12.5"
+    transform="rotate(-24 32 32)"
+    stroke="url(#orbit)"
+    stroke-width="4.5"
+  />
+  <circle cx="32" cy="32" r="9.5" fill="url(#core)" />
+</svg>
