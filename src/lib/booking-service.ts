@@ -274,12 +274,16 @@ export async function getDailySchedule(
 
   const realNow = new Date();
   const now = getJakartaNow(realNow);
-  await syncCompletedBookings(prisma, now);
 
-  const [facilities, activeBookings, currentUser] = await Promise.all([
+  const [facilities, schedules, activeBookings, currentUser] = await Promise.all([
     prisma.sportsFacility.findMany({
       where: { isActive: true },
       orderBy: [{ code: "asc" }],
+    }),
+    prisma.schedule.findMany({
+      where: {
+        OR: [{ operatingDate: null }, { operatingDate: date }],
+      },
     }),
     prisma.booking.findMany({
       where: {
@@ -312,6 +316,7 @@ export async function getDailySchedule(
       : Promise.resolve(null),
   ]);
 
+  const scheduleByScope = new Map(schedules.map((s) => [s.scopeKey, s]));
   const currentUserNim = currentUser ? normalizeNim(currentUser.campusId) : null;
   const penalty = currentUser ? resolveUserPenalty(currentUser, realNow) : null;
 
@@ -342,74 +347,91 @@ export async function getDailySchedule(
     }
   }
 
-  const facilitySchedules: FacilityScheduleDTO[] = await Promise.all(
-    facilities.map(async (facility) => {
-      const effective = await getEffectiveSchedule(date, facility.id);
-      const rawSlots = generateTimeSlots(
-        effective.openingTime,
-        effective.closingTime,
-        effective.slotDuration
-      );
+  const facilitySchedules: FacilityScheduleDTO[] = facilities.map((facility) => {
+    const matchedSchedule =
+      scheduleByScope.get(`FAC:${facility.id}:${date}`) ??
+      scheduleByScope.get(`DATE:${date}`) ??
+      scheduleByScope.get(`FAC:${facility.id}`) ??
+      scheduleByScope.get("DEFAULT");
 
-      const slots: ScheduleSlotDTO[] = rawSlots.map(({ startTime, endTime }) => {
-        const existing = bookingByFacilityAndTime.get(
-          `${facility.id}|${startTime}`
-        );
-        const bookedByCurrentUser = Boolean(
-          currentUserId && existing?.userId === currentUserId
-        );
-        const userBookedFacilityAtTime = userBookingByTime.get(startTime);
-        const userHasConflict = Boolean(
-          currentUserId &&
-            userBookedFacilityAtTime &&
-            userBookedFacilityAtTime !== facility.id
-        );
-        const isPast = hasSessionStarted(date, startTime, now);
-
-        let status: SlotAvailabilityState;
-        if (effective.isClosed) {
-          status = "CLOSED";
-        } else if (bookedByCurrentUser) {
-          status = "BOOKED_BY_YOU";
-        } else if (existing) {
-          status = "UNAVAILABLE";
-        } else if (isPast) {
-          status = "PAST";
-        } else if (userHasConflict) {
-          status = "USER_CONFLICT";
-        } else {
-          status = "AVAILABLE";
+    const effective = matchedSchedule
+      ? {
+          openingTime: matchedSchedule.openingTime,
+          closingTime: matchedSchedule.closingTime,
+          slotDuration: matchedSchedule.slotDuration,
+          isClosed: matchedSchedule.isClosed,
         }
-
-        return {
-          startTime,
-          endTime,
-          status,
-          isAvailable: status === "AVAILABLE",
-          bookedByCurrentUser,
-          userHasConflict,
-          bookingCode: bookedByCurrentUser ? existing?.bookingCode ?? null : null,
-          bookingId: bookedByCurrentUser ? existing?.id ?? null : null,
-          matchFormat: bookedByCurrentUser ? existing?.matchFormat ?? null : null,
-          participants: bookedByCurrentUser ? existing?.participants ?? [] : [],
-          canCancel: bookedByCurrentUser && !isPast,
+      : {
+          openingTime: "06:00",
+          closingTime: "19:00",
+          slotDuration: 60,
+          isClosed: false,
         };
-      });
+
+    const rawSlots = generateTimeSlots(
+      effective.openingTime,
+      effective.closingTime,
+      effective.slotDuration
+    );
+
+    const slots: ScheduleSlotDTO[] = rawSlots.map(({ startTime, endTime }) => {
+      const existing = bookingByFacilityAndTime.get(
+        `${facility.id}|${startTime}`
+      );
+      const bookedByCurrentUser = Boolean(
+        currentUserId && existing?.userId === currentUserId
+      );
+      const userBookedFacilityAtTime = userBookingByTime.get(startTime);
+      const userHasConflict = Boolean(
+        currentUserId &&
+          userBookedFacilityAtTime &&
+          userBookedFacilityAtTime !== facility.id
+      );
+      const isPast = hasSessionStarted(date, startTime, now);
+
+      let status: SlotAvailabilityState;
+      if (effective.isClosed) {
+        status = "CLOSED";
+      } else if (bookedByCurrentUser) {
+        status = "BOOKED_BY_YOU";
+      } else if (existing) {
+        status = "UNAVAILABLE";
+      } else if (isPast) {
+        status = "PAST";
+      } else if (userHasConflict) {
+        status = "USER_CONFLICT";
+      } else {
+        status = "AVAILABLE";
+      }
 
       return {
-        id: facility.id,
-        code: facility.code,
-        name: facility.name,
-        type: facility.type,
-        description: facility.description,
-        openingTime: effective.openingTime,
-        closingTime: effective.closingTime,
-        slotDuration: effective.slotDuration,
-        isClosed: effective.isClosed,
-        slots,
+        startTime,
+        endTime,
+        status,
+        isAvailable: status === "AVAILABLE",
+        bookedByCurrentUser,
+        userHasConflict,
+        bookingCode: bookedByCurrentUser ? existing?.bookingCode ?? null : null,
+        bookingId: bookedByCurrentUser ? existing?.id ?? null : null,
+        matchFormat: bookedByCurrentUser ? existing?.matchFormat ?? null : null,
+        participants: bookedByCurrentUser ? existing?.participants ?? [] : [],
+        canCancel: bookedByCurrentUser && !isPast,
       };
-    })
-  );
+    });
+
+    return {
+      id: facility.id,
+      code: facility.code,
+      name: facility.name,
+      type: facility.type,
+      description: facility.description,
+      openingTime: effective.openingTime,
+      closingTime: effective.closingTime,
+      slotDuration: effective.slotDuration,
+      isClosed: effective.isClosed,
+      slots,
+    };
+  });
 
   return {
     date,

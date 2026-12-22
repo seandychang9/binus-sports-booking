@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useState, useTransition, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useMediaQuery } from "@/components/motion/useMediaQuery";
@@ -94,6 +94,10 @@ export function ScheduleMatrixClient({
   const [penalty, setPenalty] = useState<UserPenaltyDTO | null>(initialSchedule.penalty);
   const [court, setCourt] = useState<string | null>(initialCourt);
   const [loading, setLoading] = useState(false);
+  const scheduleCacheRef = useRef<Map<string, DailyScheduleDTO>>(
+    new Map([[initialSchedule.date, initialSchedule]])
+  );
+  const fetchSeqRef = useRef(0);
   const [picked, setPicked] = useState<PickedSlot | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -117,16 +121,37 @@ export function ScheduleMatrixClient({
     return key ? t(key) : facility.name;
   };
 
-  async function loadSchedule(date: string, keepBanner = false): Promise<void> {
-    setLoading(true);
+  async function loadSchedule(
+    date: string,
+    keepBanner = false,
+    bypassCache = false
+  ): Promise<void> {
+    const seq = ++fetchSeqRef.current;
     if (!keepBanner) setBanner(null);
+
+    const cached = !bypassCache ? scheduleCacheRef.current.get(date) : undefined;
+    if (cached) {
+      setSchedule(cached);
+      if (cached.penalty !== undefined) setPenalty(cached.penalty);
+      const stillExists = court && cached.facilities.some((f) => f.id === court);
+      syncUrl(cached.date, stillExists ? court : null);
+      if (!stillExists) setCourt(null);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
     try {
       const response = await fetch(`/api/schedule?date=${encodeURIComponent(date)}`, { cache: "no-store" });
       const data = (await response.json()) as DailyScheduleDTO & { error?: string };
+      if (seq !== fetchSeqRef.current) return;
       if (!response.ok) {
-        setBanner({ tone: "error", title: t("schedule.loadFailed"), detail: data.error });
+        if (!cached) {
+          setBanner({ tone: "error", title: t("schedule.loadFailed"), detail: data.error });
+        }
         return;
       }
+      scheduleCacheRef.current.set(data.date, data);
       setSchedule(data);
       if (data.penalty !== undefined) {
         setPenalty(data.penalty);
@@ -137,9 +162,13 @@ export function ScheduleMatrixClient({
         setCourt(null);
       }
     } catch {
-      setBanner({ tone: "error", title: t("schedule.loadFailed"), detail: t("common.networkError") });
+      if (seq === fetchSeqRef.current && !cached) {
+        setBanner({ tone: "error", title: t("schedule.loadFailed"), detail: t("common.networkError") });
+      }
     } finally {
-      setLoading(false);
+      if (seq === fetchSeqRef.current) {
+        setLoading(false);
+      }
     }
   }
 
@@ -213,7 +242,8 @@ export function ScheduleMatrixClient({
         });
       }
 
-      await loadSchedule(schedule.date, true);
+      scheduleCacheRef.current.delete(schedule.date);
+      await loadSchedule(schedule.date, true, true);
       router.refresh();
     } catch {
       setDialogError(t("common.networkError"));
@@ -465,7 +495,8 @@ export function ScheduleMatrixClient({
               }),
               showLink: true,
             });
-            void loadSchedule(schedule.date, true);
+            scheduleCacheRef.current.delete(schedule.date);
+            void loadSchedule(schedule.date, true, true);
             router.refresh();
           }}
         />
